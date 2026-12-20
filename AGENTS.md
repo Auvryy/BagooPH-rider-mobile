@@ -190,9 +190,8 @@ service names, credentials, CLI paths, or remote task IDs.
   run relevant checks, and commit each coherent milestone. Preserve unrelated
   user changes. Do not leave completed authorized work uncommitted without
   explaining a specific blocker.
-- The user always handles pushing. Never run `git push`, auto-publish commits,
-  or enable a tool/hook that pushes on the user's behalf. Report the local
-  branch, commit summaries and relevant checks so the user can review and push.
+- **SOLO DEVELOPER WORKFLOW — NO PULL REQUESTS**: The repository owner codes solo on this project. Do not create GitHub Pull Requests, do not prepare PR titles/bodies/drafts, and do not require PR-based merges into `main`. Working directly on `main` (or merging locally into `main` when a branch is used) is standard.
+- **STRICT PUSH POLICY**: Never run `git push`, auto-publish commits, or enable a tool/hook that pushes on the user's behalf unless the user explicitly says to push in the current request. Report the local branch, commit summaries and relevant checks so the user can review.
 - Do not amend, rebase, squash or rewrite existing commits unless explicitly
   requested. Make a new focused correction commit when needed.
 - Never discard unrelated work or edit another project's working branch.

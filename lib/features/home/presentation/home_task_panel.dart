@@ -312,8 +312,9 @@ class _HomeTaskPanelState extends State<HomeTaskPanel> {
                                           TaskQueue.pickups,
                                         );
                                         _search.clear();
-                                        if (_scroll.hasClients)
+                                        if (_scroll.hasClients) {
                                           _scroll.jumpTo(0);
+                                        }
                                         widget.onQueueChanged?.call(
                                           TaskQueue.pickups,
                                         );

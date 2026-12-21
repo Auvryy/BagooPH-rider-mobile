@@ -134,8 +134,9 @@ class _RiderMapPageState extends ConsumerState<RiderMapPage>
             (!nav.active && riderPoint == null ? homeLoc.message : null);
         if (widget.active && _foreground && !nav.active) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || !widget.active || !_foreground || nav.active)
+            if (!mounted || !widget.active || !_foreground || nav.active) {
               return;
+            }
             homeLoc.setVisible(true);
             if (activeTask != null && stop != null && riderPoint != null) {
               unawaited(nav.syncPreview(origin: riderPoint, task: activeTask));

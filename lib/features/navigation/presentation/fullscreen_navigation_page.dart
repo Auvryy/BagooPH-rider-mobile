@@ -417,8 +417,9 @@ class FullscreenNavigationPage extends StatelessWidget {
                               key: const ValueKey('handlebar-stop-navigation'),
                               onTap: () async {
                                 await nav.stop();
-                                if (context.mounted)
+                                if (context.mounted) {
                                   Navigator.of(context).pop();
+                                }
                               },
                               borderRadius: BorderRadius.circular(14),
                               child: Container(

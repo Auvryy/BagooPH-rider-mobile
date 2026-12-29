@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -36,3 +36,115 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+  build-and-deploy:
+    name: Build & Publish Live Demo APK
+    needs: analyze-and-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.1"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build live demo APK
+        run: |
+          set -euo pipefail
+          RIDER_DEBUG_CLEARTEXT=false flutter build apk --debug --dart-define-from-file=config/azure.json
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-debug.apk dist/rider.apk
+          (cd dist && sha256sum rider.apk > rider.apk.sha256)
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rider-demo-apk
+          path: dist/
+          retention-days: 7
+
+      - name: Publish rolling latest GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHORT_SHA="${GITHUB_SHA::7}"
+          NOTES="Automated live-server demo APK built from main (${SHORT_SHA}) using config/azure.json (https://bagooph.shop/api/v1)."
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest dist/rider.apk dist/rider.apk.sha256 --clobber
+            gh release edit latest --title "Latest Demo APK (${SHORT_SHA})" --notes "${NOTES}"
+          else
+            gh release create latest dist/rider.apk dist/rider.apk.sha256 \
+              --target main \
+              --prerelease \
+              --title "Latest Demo APK (${SHORT_SHA})" \
+              --notes "${NOTES}"
+          fi
+
+      - name: Upload APK to Azure VM
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_DEPLOY_DIR: ${{ secrets.VM_DEPLOY_DIR }}
+          VM_APK_DIR: ${{ secrets.VM_APK_DIR }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${VM_HOST}" || -z "${VM_USER}" || -z "${VM_SSH_KEY}" ]]; then
+            echo "::warning::Skipping Azure VM APK upload: configure VM_HOST, VM_USER, and VM_SSH_KEY repository secrets."
+            exit 0
+          fi
+
+          DEPLOY_DIR="${VM_DEPLOY_DIR:-~/BagooPH}"
+          APK_DIR="${VM_APK_DIR:-${DEPLOY_DIR}/public/downloads}"
+          KEY_FILE="$(mktemp)"
+          trap 'rm -f "$KEY_FILE"' EXIT
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${VM_SSH_KEY}" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          ssh-keyscan -H "${VM_HOST}" >> ~/.ssh/known_hosts 2>/dev/null
+
+          REMOTE_APK_DIR="$(ssh -i "$KEY_FILE" -o BatchMode=yes -o ConnectTimeout=15 "${VM_USER}@${VM_HOST}" bash -s -- "$APK_DIR" <<'REMOTE'
+          set -euo pipefail
+          DIR="$1"
+          case "$DIR" in
+            "~") DIR="$HOME" ;;
+            "~/"*) DIR="$HOME/${DIR#~/}" ;;
+          esac
+          mkdir -p "$DIR"
+          printf '%s\n' "$DIR"
+          REMOTE
+          )"
+
+          scp -i "$KEY_FILE" -o BatchMode=yes -o ConnectTimeout=15 \
+            dist/rider.apk "${VM_USER}@${VM_HOST}:${REMOTE_APK_DIR}/rider.apk.tmp"
+          scp -i "$KEY_FILE" -o BatchMode=yes -o ConnectTimeout=15 \
+            dist/rider.apk.sha256 "${VM_USER}@${VM_HOST}:${REMOTE_APK_DIR}/rider.apk.sha256.tmp"
+
+          ssh -i "$KEY_FILE" -o BatchMode=yes -o ConnectTimeout=15 "${VM_USER}@${VM_HOST}" bash -s -- "$REMOTE_APK_DIR" <<'REMOTE'
+          set -euo pipefail
+          DIR="$1"
+          mv -f "${DIR}/rider.apk.tmp" "${DIR}/rider.apk"
+          mv -f "${DIR}/rider.apk.sha256.tmp" "${DIR}/rider.apk.sha256"
+          REMOTE

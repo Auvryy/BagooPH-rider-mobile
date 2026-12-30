@@ -12,7 +12,6 @@ import 'package:bagoo_rider_mobile/features/settings/presentation/settings_contr
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Synthetic example from backend docs/api/RIDER_SETTINGS_API.md at 1dba047.
 Map<String, dynamic> snapshot() =>
     jsonDecode(File('test/fixtures/rider_settings_v1.json').readAsStringSync())
         as Map<String, dynamic>;

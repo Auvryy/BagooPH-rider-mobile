@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
 
 abstract final class RiderColors {
-  /// Primary Brand Accent (The ONLY Color)
   static const accent = Color(0xFFE00D42);
 
-  /// Soft Red Tint (Subtle Highlights): rgba(224, 13, 66, 0.08)
   static const redTint = Color(0x14E00D42);
   static const rose = Color(0x14E00D42);
   static const accentGlow = Color(0x29E00D42);
   static const accentPressed = Color(0xFFC20836);
 
-  /// AA-readable text and outline shade from the primary crimson family.
   static const accentText = accentPressed;
 
-  /// Canvas & Surfaces
   static const canvas = Color(0xFFFAFAFA);
   static const pureWhite = Color(0xFFFFFFFF);
   static const surface = Color(0xFFFFFFFF);
@@ -22,14 +18,12 @@ abstract final class RiderColors {
   static const neumorphicRecessed = Color(0xFFF1F5F9);
   static const creamSticker = Color(0xFFFFFFFF);
 
-  /// Typography Ink
   static const ink = Color(0xFF18181B);
   static const body = Color(0xFF18181B);
   static const slate = Color(0xFF62626B);
   static const muted = Color(0xFF62626B);
   static const slateMuted = muted;
 
-  /// Borders & Dividers: Whisper-quiet 1px borders
   static const border = Color(0xFFDEDEE3);
   static const outline = Color(0xFFDEDEE3);
   static const borderSubtle = Color(0x12111827);
@@ -37,7 +31,6 @@ abstract final class RiderColors {
   static const divider = Color(0xFFDEDEE3);
 }
 
-/// Geographic display surfaces. These do not change the app's light/red theme.
 abstract final class RiderMapColors {
   static const canvas = Color(0xFF141B23);
   static const surface = Color(0xF01C2632);
@@ -60,10 +53,8 @@ abstract final class RiderShadows {
     ),
   ];
 
-  /// Layered depth without dark drop shadows: subtle 1px border + soft ambient elevation
   static const neumorphicElevated = ambient;
 
-  /// Subtle elevation; active state is carried by the border and label.
   static const neumorphicAccent = <BoxShadow>[
     BoxShadow(
       color: Color(0x0D18181B),

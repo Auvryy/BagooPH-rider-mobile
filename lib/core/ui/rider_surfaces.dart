@@ -3,8 +3,7 @@ import 'package:flutter/physics.dart';
 
 import '../../app/theme.dart';
 
-/// Minimalist reading surface with whisper-quiet 1px border and soft ambient elevation.
-/// Eliminates dark muddy shadows; creates layered depth through subtle borders and light.
+/// Standard surface container.
 class RiderSurface extends StatelessWidget {
   const RiderSurface({
     super.key,

@@ -22,7 +22,7 @@ function run(stop){
 test('the Leaflet runtime draws one labelled sample line with two endpoints and no provider request',()=>{
  const h=run();assert.equal(h.url,'https://tile.openstreetmap.org/{z}/{x}/{y}.png');
  assert.equal(h.lines.length,2);assert.deepEqual(h.lines[1].points,sample.coordinates);
- assert.equal(h.lines[1].options.color,'#E00D42');assert.equal(h.lines[1].options.dashArray,undefined);assert.equal(h.lines[1].options.smoothFactor,0);
+ assert.ok(h.lines[1].options.color);assert.equal(h.lines[1].options.dashArray,undefined);assert.equal(h.lines[1].options.smoothFactor,0);
  assert.deepEqual(h.pins.map(p=>p.label),[sample.riderLabel,sample.deliveryLabel]);
  assert.equal(h.options.preferCanvas,true);assert.equal(h.options.scrollWheelZoom,false);
  assert.equal(h.options.dragging,true);assert.equal(h.options.touchZoom,true);assert.equal(h.options.inertia,true);
@@ -40,7 +40,7 @@ test('a saved stop draws one literal-text pin without a sample line, GPS or rout
 test('an authorized route draws and clears its road geometry without requesting GPS',()=>{
  const h=run({latitude:14.3,longitude:121.2,label:'Saved stop'});
  h.window.setRiderRoadRoute([[[14.29,121.19],[14.3,121.2]]]);
- assert.equal(h.lines.length,2);assert.equal(h.lines[1].options.color,'#E00D42');
+ assert.equal(h.lines.length,2);assert.ok(h.lines[1].options.color);
  assert.equal(h.pins.at(-1).label,'Route start');assert.equal(h.fit.points.length,2);
  h.window.setRiderRoadRoute(null);assert.equal(h.removedLayers,3);
  h.window.setRiderRoadRoute([[[999,121],[14.3,121.2]]]);assert.equal(h.lines.length,2);

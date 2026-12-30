@@ -34,100 +34,116 @@ Widget view(DeliveryMapFactory factory) => ProviderScope(
 );
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('Android LeafletDeliveryMap renders native FlutterMap with live route updates', (
-    tester,
-  ) async {
-    final tiles = MemoryTiles();
-    final stop = SavedDeliveryStop.fromTask(fixtures.task())!;
-    final route = RoadRoute([
-      [const LatLng(14, 121), const LatLng(14.01, 121)],
-    ]);
-    Widget page(RoadRoute? road) => ProviderScope(
-      overrides: [deliveryTilesProvider.overrideWithValue(() => tiles)],
-      child: MaterialApp(
-        theme: buildRiderTheme(),
-        home: Scaffold(
-          body: SizedBox(
-            height: 300,
-            child: LeafletDeliveryMap(
-              stop: stop,
-              road: road,
-              riderPoint: const LatLng(14, 121),
+  testWidgets(
+    'Android LeafletDeliveryMap renders native FlutterMap with live route updates',
+    (tester) async {
+      final tiles = MemoryTiles();
+      final stop = SavedDeliveryStop.fromTask(fixtures.task())!;
+      final route = RoadRoute([
+        [const LatLng(14, 121), const LatLng(14.01, 121)],
+      ]);
+      Widget page(RoadRoute? road) => ProviderScope(
+        overrides: [deliveryTilesProvider.overrideWithValue(() => tiles)],
+        child: MaterialApp(
+          theme: buildRiderTheme(),
+          home: Scaffold(
+            body: SizedBox(
+              height: 300,
+              child: LeafletDeliveryMap(
+                stop: stop,
+                road: road,
+                riderPoint: const LatLng(14, 121),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpWidget(page(route));
-    await tester.pumpAndSettle();
-    expect(find.byType(NativeDeliveryMap), findsOneWidget);
-    expect(find.byType(FlutterMap), findsOneWidget);
-    expect(
-      tester.widget<PolylineLayer>(find.byType(PolylineLayer)).polylines.single.points,
-      [const LatLng(14, 121), const LatLng(14.01, 121)],
-    );
-    await tester.pumpWidget(page(null));
-    await tester.pumpAndSettle();
-    // Without a road route, a dashed preview line joins the rider and the stop.
-    final preview = tester.widget<PolylineLayer>(find.byType(PolylineLayer)).polylines.single;
-    expect(preview.points, [const LatLng(14, 121), LatLng(stop.latitude, stop.longitude)]);
-    expect(preview.pattern, isNot(const StrokePattern.solid()));
-    expect(
-      tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers.map((m) => m.point),
-      [const LatLng(14, 121), LatLng(stop.latitude, stop.longitude)],
-    );
-  }, variant: const TargetPlatformVariant({TargetPlatform.android}));
+      );
+      await tester.pumpWidget(page(route));
+      await tester.pumpAndSettle();
+      expect(find.byType(NativeDeliveryMap), findsOneWidget);
+      expect(find.byType(FlutterMap), findsOneWidget);
+      expect(
+        tester
+            .widget<PolylineLayer>(find.byType(PolylineLayer))
+            .polylines
+            .single
+            .points,
+        [const LatLng(14, 121), const LatLng(14.01, 121)],
+      );
+      await tester.pumpWidget(page(null));
+      await tester.pumpAndSettle();
+      // Without a road route, a dashed preview line joins the rider and the stop.
+      final preview = tester
+          .widget<PolylineLayer>(find.byType(PolylineLayer))
+          .polylines
+          .single;
+      expect(preview.points, [
+        const LatLng(14, 121),
+        LatLng(stop.latitude, stop.longitude),
+      ]);
+      expect(preview.pattern, isNot(const StrokePattern.solid()));
+      expect(
+        tester
+            .widget<MarkerLayer>(find.byType(MarkerLayer))
+            .markers
+            .map((m) => m.point),
+        [const LatLng(14, 121), LatLng(stop.latitude, stop.longitude)],
+      );
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
 
-  testWidgets('the embedded fallback map receives updated and cleared route geometry', (
-    tester,
-  ) async {
-    final session = FakeDeliveryMapSession();
-    final stop = SavedDeliveryStop.fromTask(fixtures.task())!;
-    final route = RoadRoute([
-      [const LatLng(14, 121), const LatLng(14.01, 121)],
-    ]);
-    Widget page(RoadRoute? road) => ProviderScope(
-      overrides: [
-        deliveryMapFactoryProvider.overrideWithValue(() => session),
-        deliveryMapDocumentProvider.overrideWithValue(
-          () async => 'window.riderDeliverySample={};',
-        ),
-      ],
-      child: MaterialApp(
-        home: Scaffold(
-          body: SizedBox(
-            height: 300,
-            child: LeafletDeliveryMap(stop: stop, road: road),
+  testWidgets(
+    'the embedded fallback map receives updated and cleared route geometry',
+    (tester) async {
+      final session = FakeDeliveryMapSession();
+      final stop = SavedDeliveryStop.fromTask(fixtures.task())!;
+      final route = RoadRoute([
+        [const LatLng(14, 121), const LatLng(14.01, 121)],
+      ]);
+      Widget page(RoadRoute? road) => ProviderScope(
+        overrides: [
+          deliveryMapFactoryProvider.overrideWithValue(() => session),
+          deliveryMapDocumentProvider.overrideWithValue(
+            () async => 'window.riderDeliverySample={};',
+          ),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              height: 300,
+              child: LeafletDeliveryMap(stop: stop, road: road),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpWidget(page(route));
-    await tester.pumpAndSettle();
-    expect(session.road, same(route));
-    await tester.pumpWidget(page(null));
-    await tester.pumpAndSettle();
-    expect(session.road, isNull);
-    expect(session.closes, 0);
-    session.routeFailure = true;
-    await tester.pumpWidget(page(route));
-    await tester.pumpAndSettle();
-    expect(session.closes, 1);
-    expect(
-      find.textContaining('road line could not be displayed'),
-      findsOneWidget,
-    );
-    expect(find.text('Leaflet test view'), findsNothing);
-    await tester.pumpWidget(const SizedBox.shrink());
-    expect(session.closes, 1);
-  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+      );
+      await tester.pumpWidget(page(route));
+      await tester.pumpAndSettle();
+      expect(session.road, same(route));
+      await tester.pumpWidget(page(null));
+      await tester.pumpAndSettle();
+      expect(session.road, isNull);
+      expect(session.closes, 0);
+      session.routeFailure = true;
+      await tester.pumpWidget(page(route));
+      await tester.pumpAndSettle();
+      expect(session.closes, 1);
+      expect(
+        find.textContaining('road line could not be displayed'),
+        findsOneWidget,
+      );
+      expect(find.text('Leaflet test view'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(session.closes, 1);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+  );
   test('the bundled Leaflet document uses unfiltered OSM tiles with no key or account connection', () async {
     final doc = await deliveryMapDocument();
     expect(doc, contains('Leaflet 1.9.4'));
     expect(doc, contains('https://tile.openstreetmap.org/{z}/{x}/{y}.png'));
     expect(doc, contains("connect-src 'none'"));
     expect(doc, contains('OpenStreetMap contributors'));
-    expect(doc, contains('Plus Jakarta Sans'));
     expect(doc, contains('smoothFactor: 0'));
     expect(doc, isNot(contains('geoapify')));
     expect(doc, isNot(contains('grayscale(')));

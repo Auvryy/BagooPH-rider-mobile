@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import 'rider_surfaces.dart';
 
-/// Data model for a floating die-cut sticker in the Argon vortex or header clusters.
+/// Layout spec for a floating sticker badge.
 class ArgonStickerSpec {
   const ArgonStickerSpec({
     required this.id,
@@ -26,9 +26,7 @@ class ArgonStickerSpec {
   final String? semanticLabel;
 }
 
-/// Neo-Skeuomorphic die-cut sticker widget with a crisp 2.5px white border,
-/// soft elevation shadow (`BoxShadow(color: Colors.black12, blurRadius: 12, offset: Offset(0, 6))`),
-/// and playful rotation (`-15°` to `+18°`).
+/// Decorative badge container.
 class DieCutStickerWidget extends StatelessWidget {
   const DieCutStickerWidget({
     super.key,
@@ -41,7 +39,7 @@ class DieCutStickerWidget extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Speech bubble pill sticker (e.g. `"Let's roll."` or `"Every stop clear!"`).
+  /// Short text badge variant.
   factory DieCutStickerWidget.speechBubble({
     Key? key,
     required String text,
@@ -82,8 +80,7 @@ class DieCutStickerWidget extends StatelessWidget {
     );
   }
 
-  /// 3D tactile die-cut icon badge for courier objects (parcel box, lightning bolt,
-  /// waybill tag, verified star, hub, scooter, GPS pin, COD pouch).
+  /// Icon badge variant with optional label.
   factory DieCutStickerWidget.iconCutout({
     Key? key,
     required IconData icon,
@@ -164,7 +161,7 @@ class DieCutStickerWidget extends StatelessWidget {
   }
 }
 
-/// Clean flat courier icon badge replacing the historical liquid glass orb.
+/// Courier icon badge.
 class LiquidGlassOrb extends StatelessWidget {
   const LiquidGlassOrb({
     super.key,
@@ -220,8 +217,7 @@ class LiquidGlassOrb extends StatelessWidget {
   }
 }
 
-/// Editorial Typography Core (`Zone B`) with animated `2px` horizontal strikethrough
-/// (`CustomPainter`) across the struck word and a spring-pop reveal of the replacement word.
+/// Animated strikethrough headline component.
 class AnimatedStrikeText extends StatelessWidget {
   const AnimatedStrikeText({
     super.key,
@@ -329,8 +325,7 @@ class _AnimatedStrikePainter extends CustomPainter {
       oldDelegate.progress != progress || oldDelegate.color != color;
 }
 
-/// Sleek pill-shaped CTA button (`height: 56px`, `borderRadius: 999`) with solid
-/// brand fill, subtle inner top highlight (`Colors.white24`), and spring press feedback.
+/// Primary action button with optional trailing icon.
 class ArgonPillButton extends StatelessWidget {
   const ArgonPillButton({
     super.key,
@@ -397,8 +392,7 @@ class ArgonPillButton extends StatelessWidget {
   }
 }
 
-/// Compact Argon aesthetic banner with a floating `LiquidGlassOrb` and
-/// die-cut courier stickers used across existing app screens.
+/// Compact header banner displaying courier badges and an optional action.
 class ArgonPageCluster extends StatelessWidget {
   const ArgonPageCluster({
     super.key,

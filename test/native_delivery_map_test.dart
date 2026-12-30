@@ -89,7 +89,7 @@ void main() {
       final line = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
       expect(line.polylines.single.points, points);
       expect(line.simplificationTolerance, 0);
-      expect(line.polylines.single.color, const Color(0xFFE00D42));
+      expect(line.polylines.single.color, RiderColors.accent);
       expect(
         tester
             .widget<MarkerLayer>(find.byType(MarkerLayer))
@@ -181,7 +181,10 @@ void main() {
     final tiles = tileFactory();
     expect(tiles, isA<GeoapifyTiles>());
     final geoTiles = tiles as GeoapifyTiles;
-    expect(geoTiles.source, const MapTileSource(style: MapTileStyle.carto, retina: true));
+    expect(
+      geoTiles.source,
+      const MapTileSource(style: MapTileStyle.carto, retina: true),
+    );
     expect(geoTiles.clipToPhilippines, isTrue);
     geoTiles.dispose();
   });
@@ -213,10 +216,16 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byType(PolylineLayer), findsNothing);
-      final markers = tester.widget<MarkerLayer>(find.byType(MarkerLayer)).markers;
+      final markers = tester
+          .widget<MarkerLayer>(find.byType(MarkerLayer))
+          .markers;
       expect(markers.single.point, gps);
       expect(
-        tester.widget<FlutterMap>(find.byType(FlutterMap)).mapController!.camera.center,
+        tester
+            .widget<FlutterMap>(find.byType(FlutterMap))
+            .mapController!
+            .camera
+            .center,
         gps,
       );
     },
